@@ -1,0 +1,424 @@
+openapi: 3.0.3
+info:
+  title: Hardcopy Movie Collection API
+  description: API for managing personal movie collections
+  version: 1.0.0
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+paths:
+  /movies:
+    get:
+      summary: Get all movies in user's collection
+      description: Returns a paginated list of movies with optional filtering
+      operationId: getMovies
+      tags:
+        - Movies
+      parameters:
+        - name: titleSearch
+          in: query
+          description: Partial title search (case-insensitive)
+          schema:
+            type: string
+        - name: yearFrom
+          in: query
+          description: Filter by minimum release year
+          schema:
+            type: integer
+        - name: yearTo
+          in: query
+          description: Filter by maximum release year
+          schema:
+            type: integer
+        - name: runtimeLessThan
+          in: query
+          description: Filter by maximum runtime (minutes)
+          schema:
+            type: integer
+        - name: runtimeGreaterThan
+          in: query
+          description: Filter by minimum runtime (minutes)
+          schema:
+            type: integer
+        - name: genres
+          in: query
+          description: Filter by genres (OR logic)
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+        - name: artists
+          in: query
+          description: Filter by artists - actors or directors (OR logic)
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+        - name: page
+          in: query
+          description: Page number (1-indexed)
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedMovieListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: Add a movie to collection
+      description: Creates a new movie entry in the user's collection
+      operationId: createMovie
+      tags:
+        - Movies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMovieRequest'
+      responses:
+        '201':
+          description: Movie created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieDto'
+          headers:
+            Location:
+              description: URL of the created resource
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /movies/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Movie ID
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      summary: Get movie details
+      description: Returns full details for a single movie
+      operationId: getMovie
+      tags:
+        - Movies
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update movie details
+      description: Updates all fields of an existing movie
+      operationId: updateMovie
+      tags:
+        - Movies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMovieRequest'
+      responses:
+        '200':
+          description: Movie updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieDto'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Remove movie from collection
+      description: Permanently deletes a movie from the user's collection
+      operationId: deleteMovie
+      tags:
+        - Movies
+      responses:
+        '204':
+          description: Movie deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  schemas:
+    MovieDto:
+      type: object
+      required:
+        - id
+        - title
+        - dateAdded
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 500
+        releaseYear:
+          type: integer
+          nullable: true
+        runtime:
+          type: integer
+          nullable: true
+          description: Runtime in minutes
+        imageUrl:
+          type: string
+          maxLength: 2048
+          nullable: true
+        description:
+          type: string
+          maxLength: 4000
+          nullable: true
+        artists:
+          $ref: '#/components/schemas/MovieArtists'
+        genre:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+        additionalDetails:
+          type: object
+          additionalProperties: true
+          nullable: true
+        dateAdded:
+          type: string
+          format: date-time
+
+    MovieListItemDto:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        releaseYear:
+          type: integer
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+
+    MovieArtists:
+      type: object
+      properties:
+        actors:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+        directors:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+        writers:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+
+    CreateMovieRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        releaseYear:
+          type: integer
+          minimum: 1800
+          nullable: true
+        runtime:
+          type: integer
+          minimum: 1
+          nullable: true
+        imageUrl:
+          type: string
+          maxLength: 2048
+          nullable: true
+        description:
+          type: string
+          maxLength: 4000
+          nullable: true
+        artists:
+          $ref: '#/components/schemas/MovieArtists'
+        genre:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+        additionalDetails:
+          type: object
+          additionalProperties: true
+          nullable: true
+
+    UpdateMovieRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        releaseYear:
+          type: integer
+          minimum: 1800
+          nullable: true
+        runtime:
+          type: integer
+          minimum: 1
+          nullable: true
+        imageUrl:
+          type: string
+          maxLength: 2048
+          nullable: true
+        description:
+          type: string
+          maxLength: 4000
+          nullable: true
+        artists:
+          $ref: '#/components/schemas/MovieArtists'
+        genre:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+        additionalDetails:
+          type: object
+          additionalProperties: true
+          nullable: true
+
+    PagedMovieListResponse:
+      type: object
+      required:
+        - items
+        - totalCount
+        - page
+        - pageSize
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieListItemDto'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+
+    ValidationError:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Movies
+    description: Movie collection management
