@@ -1,6 +1,9 @@
 # Speckit scripts (not project-specific)
 .specify/scripts/
 
+# Claude Code local settings
+.claude/
+
 # .NET
 bin/
 obj/
