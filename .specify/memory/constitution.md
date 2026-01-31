@@ -125,6 +125,17 @@ The following technologies are mandated for this project:
 | Hosting (Production) | Azure | App Service or Container Apps |
 | CI/CD | GitHub Actions | Build, test, deploy pipelines |
 
+### Dependency Management
+
+When resolving package version conflicts or compatibility issues:
+
+- **PREFER upgrading** to the latest compatible versions over downgrading
+- Keep dependencies current to benefit from security patches, performance improvements, and bug fixes
+- When upgrading causes breaking changes, adapt the code to the new API rather than pinning to old versions
+- Document any version constraints that cannot be upgraded with the reason why
+
+Rationale: Staying current reduces technical debt accumulation and security vulnerabilities from outdated packages.
+
 ## Development Workflow
 
 ### Git Practices
