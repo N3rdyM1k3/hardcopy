@@ -105,6 +105,17 @@ The architecture MUST accommodate planned future capabilities without over-engin
 
 Rationale: Designing for known future requirements prevents costly rewrites while avoiding speculative complexity.
 
+### VIII. Frontend Simplicity
+
+Frontend development SHOULD favor simplicity and readability:
+
+- Use a single high-level component library (Material UI) for consistent styling and accessibility
+- PREFER straightforward HTML and standard React patterns over additional frameworks or abstractions
+- Avoid dependency proliferation; each new library must justify its inclusion
+- Components SHOULD be self-contained and easy to understand without deep framework knowledge
+
+Rationale: Simple, readable frontend code is easier to maintain and debug, especially for developers less experienced with React.
+
 ## Technology Stack
 
 The following technologies are mandated for this project:
@@ -115,7 +126,7 @@ The following technologies are mandated for this project:
 | Backend Framework | ASP.NET Core | With minimal APIs or controllers |
 | ORM | Entity Framework Core | Code-first migrations |
 | Database | SQL Server | Azure SQL in production |
-| Frontend | React | Specific libraries TBD |
+| Frontend | React | With Material UI for components |
 | Frontend Testing | Jest | Unit and component tests |
 | Backend Testing | xUnit | Unit and integration tests |
 | Logging | Serilog | With Azure App Insights sink |
@@ -135,6 +146,13 @@ When resolving package version conflicts or compatibility issues:
 - Document any version constraints that cannot be upgraded with the reason why
 
 Rationale: Staying current reduces technical debt accumulation and security vulnerabilities from outdated packages.
+
+### Technical Constraints
+
+Known limitations that affect implementation decisions:
+
+- **EF Core InMemory Provider**: Does not support JSON column queries (JSON_VALUE, OPENJSON). Integration tests use InMemory, so complex JSON filtering must be done client-side or use alternative test strategies.
+- **Value Converters vs ToJson()**: EF Core's `ToJson()` is incompatible with InMemory provider; use value converters with `HasConversion()` for JSON serialization in entities that need InMemory test support.
 
 ## Development Workflow
 
@@ -205,4 +223,4 @@ This constitution is the authoritative source for architectural and process deci
 - Violations MUST be documented with justification if unavoidable
 - Unjustified violations are grounds for PR rejection
 
-**Version**: 1.0.0 | **Ratified**: 2026-01-31 | **Last Amended**: 2026-01-31
+**Version**: 1.1.0 | **Ratified**: 2026-01-31 | **Last Amended**: 2026-02-01
