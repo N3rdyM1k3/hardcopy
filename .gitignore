@@ -23,6 +23,9 @@ artifacts/
 # User secrets
 secrets.json
 
+# Development appsettings (may contain local connection strings)
+appsettings.Development.json
+
 # Node.js / React
 node_modules/
 npm-debug.log*

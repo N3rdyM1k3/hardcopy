@@ -43,21 +43,17 @@ public class CreateMovieValidator
         }
 
         // Release year validation
-        if (dto.ReleaseYear.HasValue)
+        if (dto.ReleaseYear.HasValue &&
+            (dto.ReleaseYear < MinReleaseYear || dto.ReleaseYear > MaxReleaseYear))
         {
-            if (dto.ReleaseYear < MinReleaseYear || dto.ReleaseYear > MaxReleaseYear)
-            {
-                result.AddError($"Release year must be between {MinReleaseYear} and {MaxReleaseYear}.");
-            }
+            result.AddError($"Release year must be between {MinReleaseYear} and {MaxReleaseYear}.");
         }
 
         // Runtime validation
-        if (dto.Runtime.HasValue)
+        if (dto.Runtime.HasValue &&
+            (dto.Runtime < MinRuntime || dto.Runtime > MaxRuntime))
         {
-            if (dto.Runtime < MinRuntime || dto.Runtime > MaxRuntime)
-            {
-                result.AddError($"Runtime must be between {MinRuntime} and {MaxRuntime} minutes.");
-            }
+            result.AddError($"Runtime must be between {MinRuntime} and {MaxRuntime} minutes.");
         }
 
         // Image URL validation

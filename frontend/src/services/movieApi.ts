@@ -8,7 +8,7 @@ import {
   MovieFilterParams,
 } from '../types/movie';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://localhost:7001';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5277';
 
 const apiClient = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,

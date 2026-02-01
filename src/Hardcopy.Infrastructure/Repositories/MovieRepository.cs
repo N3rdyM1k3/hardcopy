@@ -73,7 +73,11 @@ public class MovieRepository : IMovieRepository
             query = query.Where(m => m.Genre.Any(g => genres.Contains(g)));
         }
 
-        // Artist filter - handled client-side due to JSON complexity
+        // Artist filter - handled client-side because EF Core's InMemory provider (used for tests)
+        // does not support JSON column queries. In production with SQL Server, we could use
+        // raw SQL with JSON_VALUE/OPENJSON, but maintaining both paths adds complexity.
+        // For collections of typical size (<10k movies per user), client-side filtering is acceptable.
+        // TODO: Consider refactoring to use stored procedures or raw SQL for large collections.
         var movies = await query.ToListAsync(cancellationToken);
 
         if (artists != null && artists.Count > 0)
@@ -87,18 +91,10 @@ public class MovieRepository : IMovieRepository
                     .Concat(m.Artists.Writers)
                     .ToList();
 
-                if (artistMatchAll)
-                {
-                    // AND logic - movie has ALL specified artists
-                    return artists.All(a => allArtists.Any(ma =>
-                        ma.Contains(a, StringComparison.OrdinalIgnoreCase)));
-                }
-                else
-                {
-                    // OR logic - movie has ANY of the specified artists
-                    return artists.Any(a => allArtists.Any(ma =>
-                        ma.Contains(a, StringComparison.OrdinalIgnoreCase)));
-                }
+                // artistMatchAll: AND logic (ALL specified artists) vs OR logic (ANY of the specified artists)
+                return artistMatchAll
+                    ? artists.All(a => allArtists.Any(ma => ma.Contains(a, StringComparison.OrdinalIgnoreCase)))
+                    : artists.Any(a => allArtists.Any(ma => ma.Contains(a, StringComparison.OrdinalIgnoreCase)));
             }).ToList();
         }
 
